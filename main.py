@@ -7,13 +7,15 @@ import random
 
 SIZE = 40
 SNAKE_LENGTH = 1
-BACKGROUND_COLOR =(250, 250, 255)
-WINDOW_WIDTH = 800
-WINDOW_HEIGHT = 1000
+BACKGROUND_COLOR =(80, 251, 80)
+# BACKGROUND_COLOR = (250, 250, 255)
+WINDOW_WIDTH = 1000
+WINDOW_HEIGHT = 800
+
 
 class Apple:
     def __init__(self, perent_screen):
-        self.appleImg = pygame.image.load("coin.png")
+        self.appleImg = pygame.image.load("resources/images/apple.png")
         self.perent_screen = perent_screen
         self.x = SIZE * 3
         self.y = SIZE * 3
@@ -31,7 +33,7 @@ class Snake:
     def __init__(self, perent_screen, length):
         self.perent_screen = perent_screen
         self.length = length
-        self.block = pygame.image.load("square.png")
+        self.block = pygame.image.load("resources/images/square.png")
         self.direction = "down"
         self.x = [SIZE] * length
         self.y = [SIZE] * length
@@ -81,28 +83,19 @@ class Snake:
 
 
 class Game:
-    pygame.init()
-    pygame.font.init()
-    pygame.display.set_caption("Snake Bite")
 
     def __init__(self):
-        self.screen = pygame.display.set_mode((WINDOW_HEIGHT, WINDOW_WIDTH))
+        pygame.init()
+        pygame.font.init()
+        pygame.display.set_caption("Snake Bite")
+
+        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
         self.screen.fill((100, 152, 42))
         self.snake = Snake(self.screen, SNAKE_LENGTH)
         self.snake.draw()
         self.apple = Apple(self.screen)
         self.apple.draw()
 
-    def isCollision(self, x1, y1, x2, y2):
-        if x1 >= x2 and x1 <= x2 + SIZE - 10:
-            if y1 >= y2 and y1 <= y2 + SIZE - 10:
-                return True
-        return False
-    
-    def play_sound(self, sound):
-        sound = mixer.Sound(f"{sound}.mp3")
-        mixer.Sound.play(sound)
-    
     def Play(self):
         self.snake.walk()
         self.apple.draw()
@@ -110,18 +103,34 @@ class Game:
         pygame.display.update()
 
         if self.isCollision(
-            self.snake.x[0], self.snake.y[0], self.apple.x, self.apple.y):
+            self.snake.x[0], self.snake.y[0], self.apple.x, self.apple.y
+        ):
             self.play_sound("apple_bite")
             self.snake.increase_length()
             self.apple.move()
 
         for i in range(3, self.snake.length):
             if self.isCollision(
-                self.snake.x[0], self.snake.y[0], self.snake.x[i], self.snake.y[i]):
+                self.snake.x[0], self.snake.y[0], self.snake.x[i], self.snake.y[i]
+            ):
                 self.play_sound("snake_hiss")
                 raise "Game Over"
-        
+        if not (
+            0 <= self.snake.x[0] <= WINDOW_WIDTH
+            and 0 <= self.snake.y[0] <= WINDOW_HEIGHT
+        ):
+            self.play_sound("snake_hiss")
+            raise "Hit The Boundary Error"
 
+    def isCollision(self, x1, y1, x2, y2):
+        if x1 >= x2 and x1 <= x2 + SIZE - 10:
+            if y1 >= y2 and y1 <= y2 + SIZE - 10:
+                return True
+        return False
+
+    def play_sound(self, sound):
+        sound = mixer.Sound(f"resources/sound/{sound}.mp3")
+        mixer.Sound.play(sound)
 
     def display_score(self):
         score_text = pygame.font.Font("freesansbold.ttf", 24)
@@ -129,14 +138,18 @@ class Game:
         self.screen.blit(score, (10, 10))
 
     def show_game_over(self):
-            self.screen.fill(BACKGROUND_COLOR)
-            over_text = pygame.font.Font("freesansbold.ttf", 32)
-            over_text2 = pygame.font.Font("freesansbold.ttf", 18)
-            line1 = over_text.render(f"Game Over!! Your Score is: {self.snake.length - 1}", True, (0, 0, 0))
-            self.screen.blit(line1, (250, 300) )
-            line2 = over_text2.render(f"To reset the game press 'Enter', To exit press 'Escape'", True, (0, 0, 0))
-            self.screen.blit(line2, (250, 350) )
-            pygame.display.update()
+        self.screen.fill(BACKGROUND_COLOR)
+        over_text = pygame.font.Font("freesansbold.ttf", 32)
+        over_text2 = pygame.font.Font("freesansbold.ttf", 18)
+        line1 = over_text.render(
+            f"Game Over!! Your Score is: {self.snake.length - 1}", True, (0, 0, 0)
+        )
+        self.screen.blit(line1, (250, 300))
+        line2 = over_text2.render(
+            f"To reset the game press 'Enter', To exit press 'Escape'", True, (0, 0, 0)
+        )
+        self.screen.blit(line2, (250, 350))
+        pygame.display.update()
 
     def reset(self):
         self.snake = Snake(self.screen, SNAKE_LENGTH)
@@ -148,20 +161,18 @@ class Game:
         pause = False
         while running:
             for event in pygame.event.get():
-
                 if event.type == pygame.QUIT:
                     running = False
                     pygame.quit()
                     sys.exit()
                 if event.type == pygame.KEYDOWN:
-
                     if event.key == pygame.K_RETURN:
                         pause = False
                     if event.key == pygame.K_ESCAPE:
                         running = False
                         pygame.quit()
                         sys.exit()
-                    
+
                     if not pause:
                         if event.key == pygame.K_LEFT:
                             self.snake.move_left()
